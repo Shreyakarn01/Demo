@@ -20,11 +20,13 @@ const getStaffSpecificAudit = async(req,res)=>{
     try{
         const staffId = req.staff._id;
 
-        const sales = await Sale.find({soldBy : staffId});
+        // const sales = await Sale.find({soldBy : staffId});
 
-        const saleIds = sales.map((sale)=>{return sale.soldBy});
+        // const saleIds = sales.map((sale)=>{return sale.soldBy});
 
-        const audits = await AuditLog.find({soldById : {$in : saleIds} }).populate('soldById','fullName');
+        // const audits = await AuditLog.find({soldById : {$in : saleIds} }).populate('soldById','fullName');
+
+        const audits = await AuditLog.find({soldBy:staffId}).populate('soldBy','fullName');
 
         res.send(audits);
 

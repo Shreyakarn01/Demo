@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const {Schema} = mongoose;
+const Schema = mongoose.Schema;
 
 const userSchema = new Schema({
     fullName : {
@@ -17,7 +17,7 @@ const userSchema = new Schema({
         type : String,
         required : [true,'Email address is required'],
         trim : true,
-        // unique : true,
+        unique : true,
         lowercase : true,
         match : [/\S+@\S+\.\S+/, 'Please enter a valid email'] //regex expression to validate email format, \S+ means one or more non-whitespace characters. So it expects:[something]@[something].[something] — a basic format of an email.
     },
@@ -33,8 +33,8 @@ const userSchema = new Schema({
     },
     businessId : {
         type : String,
-        required : [true,'Business/Company ID is required']
-        // unique : true
+        required : [true,'Business/Company ID is required'],
+        unique : true
     },
     role : {
         type : String,

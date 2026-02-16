@@ -46,12 +46,20 @@ const getAllAdminSpecificProducts = async (req, res) => {
 
 const getAllBusinessProductStaff = async (req, res) => {
     try {
-        const staffBusinessId = req.staff.businessId;
+        // //2 DB hits --> not good so check below code
+        // const staffBusinessId = req.staff.businessId;
 
-        const admin = await User.findOne({businessId:staffBusinessId,role:'admin'});
+        // const admin = await User.findOne({businessId:staffBusinessId,role:'admin'});
 
-        const products = await Product.find({ addedBy: admin._id });
-        res.send(products);
+        // const products = await Product.find({ addedBy: admin._id });
+        // res.send(products);
+
+        const staffId = req.staff._id;
+        const businessId = req.staff.businessId;
+        
+        const products = await Product.find({businessId: businessId});
+        
+        return res.status(200).json({success:true,products});
 
     } catch (error) {
         console.error(error.message);
@@ -94,15 +102,23 @@ const deleteProduct = async (req, res) => {
         const adminId = req.admin._id;
         const productId = req.params.id;
 
-        const product = await Product.findById(productId);
-        if (!product) return res.status(404).send({ error: 'Product not found' })
+        // //This hits DB twice so in order to reduce DB calls to 1, new code is written below.
 
-        //matching the product addedBy id and loggedIn adminId
-        if (product.addedBy.toString() !== adminId.toString()) return res.status(403).send({ error: 'Unauthorized to delete this product' });
+        // const product = await Product.findById(productId);
+        // if (!product) return res.status(404).send({ error: 'Product not found' })
 
-        await Product.findByIdAndDelete(productId);
+        // //matching the product addedBy id and loggedIn adminId
+        // if (product.addedBy.toString() !== adminId.toString()) return res.status(403).send({ error: 'Unauthorized to delete this product' });
 
-        return res.send({ message: 'Product deleted successfully' });
+        // await Product.findByIdAndDelete(productId);
+
+        // return res.send({ message: 'Product deleted successfully' });
+
+        const deleteProduct = await Product.findOneAndDelete({_id:productId,addedBy:adminId,businessId:req.admin.businessId});
+
+        if(!deleteProduct) return res.status(404).json({success:false,message:'Product not found'});
+
+        return res.status(200).json({success:true,message:'Product is deleted successfully!'});
     } catch (error) {
         console.error(error.message);
         return res.status(500).send('Internal Server Error');
